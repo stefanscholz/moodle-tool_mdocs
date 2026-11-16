@@ -58,7 +58,13 @@ class index_manager {
         $now = time();
         $records = [];
         $targets = [];
+        $products = [];
         foreach ($documents as $doc) {
+            // The first document that names a product names its component.
+            if ($doc->product !== '' && !isset($products[$doc->component])) {
+                $products[$doc->component] = $doc->product;
+            }
+
             $record = $doc->to_record();
             $record->timecreated = $now;
             $records[] = $record;
@@ -85,6 +91,7 @@ class index_manager {
         $transaction->allow_commit();
 
         set_config('lastindexed', $now, 'tool_mdocs');
+        set_config('productnames', json_encode($products), 'tool_mdocs');
         set_config('lastversionshash', $CFG->allversionshash ?? '', 'tool_mdocs');
         set_config('lastsettingshash', settings_helper::signature(), 'tool_mdocs');
 

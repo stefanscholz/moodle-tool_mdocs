@@ -192,4 +192,22 @@ final class nav_tree_test extends \advanced_testcase {
         $this->assertSame('deep', nav_tree::section_of('docs/reports/deep/a.md'));
         $this->assertSame('Skill decay', nav_tree::section_name('skill-decay'));
     }
+
+    /**
+     * A product name from the index replaces the plugin's Moodle name.
+     *
+     * @return void
+     */
+    public function test_product_name_replaces_the_plugin_name(): void {
+        $this->resetAfterTest();
+
+        $moodlename = nav_tree::component_name('mod_forum');
+        set_config('productnames', json_encode(['mod_forum' => 'Discussions']), 'tool_mdocs');
+
+        $this->assertSame('Discussions', nav_tree::component_name('mod_forum'));
+        $tree = nav_tree::build([$this->record('mod_forum', 'Overview', 'p1')]);
+        $this->assertSame('Discussions', $tree[0]['displayname']);
+        $this->assertNotSame('Discussions', $moodlename);
+        $this->assertSame(nav_tree::component_name('mod_assign'), nav_tree::component_name('mod_assign'));
+    }
 }

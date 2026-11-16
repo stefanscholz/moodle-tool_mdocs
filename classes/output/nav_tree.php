@@ -338,6 +338,13 @@ class nav_tree {
      * @return string
      */
     public static function component_name(string $component): string {
+        // A product name from the documents' front matter wins over the plugin's
+        // Moodle name: readers know the product, not the plugin type.
+        $products = json_decode((string) get_config('tool_mdocs', 'productnames'), true);
+        if (is_array($products) && !empty($products[$component])) {
+            return (string) $products[$component];
+        }
+
         if (strpos($component, 'core_') === 0) {
             $subsystem = substr($component, 5);
             return get_string('coresubsystem', 'tool_mdocs', ucfirst($subsystem));

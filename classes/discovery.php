@@ -220,7 +220,7 @@ class discovery {
             return null;
         }
 
-        return new document(
+        $document = new document(
             $component,
             $plugintype,
             $relpath,
@@ -232,6 +232,9 @@ class discovery {
             $this->resolve_audiences($meta, $relpath),
             front_matter::order($meta)
         );
+        $document->product = front_matter::product($meta);
+
+        return $document;
     }
 
     /**

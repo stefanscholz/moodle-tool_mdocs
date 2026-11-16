@@ -85,6 +85,7 @@ requires: videotimeplugin_repository
 | `exclude` | `true` keeps the document out of contextual help entirely. It is still in the Documentation Center. |
 | `order` | A whole number that sets the document's place among the documents of its plugin, lowest first, in the sidebar and in contextual help. Without it, documents are listed by title. |
 | `edition` | The edition the whole document needs, such as `Pro`. Shown as a pill next to the title, and announced with the title by screen readers. Write it as it is sold. |
+| `product` | The name of the product as it is sold, such as `Kickstart`. Write it once, in the product's About article. The sidebar, the line above each title and the help window then use it instead of the plugin's Moodle name ("Kickstart format"). |
 | `requires` | The components the document is about, such as `skilladdon_decay`. Several are allowed. If one of them is not installed, the document is left out: it is not listed, not found by search, not offered as contextual help, and `mdocs:` links to it become plain text. It appears as soon as the component is installed. Use it for documents about a part of a higher edition, together with `edition`; leave it out of documents that only mention such a part. |
 
 Anything else in the block is ignored, and a mistake in it costs you the hint, not
@@ -183,7 +184,9 @@ the book icon, and behind it the **Analysis — Teacher guide**, with the
 administrator's guide underneath in *Written for other people*. An administrator
 on the same page gets both: staff guides add up downwards, so an administrator also
 gets the manager and teacher guides, and a manager the teacher guides. Only the
-student guide stays under *Written for other people* for staff.
+student guide stays under *Written for other people* for staff. Course creators
+count as teachers wherever they can create courses, because setting up a course is
+what the teacher guides are about.
 
 That is the whole convention: put the documents in `docs/`, name them after the
 person who needs them, and they turn up where that person is.

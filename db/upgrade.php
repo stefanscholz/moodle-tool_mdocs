@@ -144,5 +144,24 @@ function xmldb_tool_mdocs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026071600, 'tool', 'mdocs');
     }
 
+    if ($oldversion < 2026111601) {
+        // Course creators now read the teacher articles in the help window. A new
+        // archetype default only reaches new sites, so give existing course creator
+        // roles the capability here, unless the site has decided about it already.
+        $syscontext = context_system::instance();
+        foreach (get_archetype_roles('coursecreator') as $role) {
+            $exists = $DB->record_exists('role_capabilities', [
+                'roleid' => $role->id,
+                'capability' => 'tool/mdocs:viewcontextual',
+                'contextid' => $syscontext->id,
+            ]);
+            if (!$exists) {
+                assign_capability('tool/mdocs:viewcontextual', CAP_ALLOW, $role->id, $syscontext->id);
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026111601, 'tool', 'mdocs');
+    }
+
     return true;
 }

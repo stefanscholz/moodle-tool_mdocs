@@ -58,6 +58,9 @@ class document {
     /** @var int Position among its siblings, from the "order" front matter key. */
     public int $sortorder;
 
+    /** @var string Product name from the "product" front matter key, '' when not given. */
+    public string $product = '';
+
     /** @var int File modification time. */
     public int $timemodified;
 

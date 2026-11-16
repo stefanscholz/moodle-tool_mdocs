@@ -39,6 +39,7 @@ namespace tool_mdocs;
  *     order: 30
  *     edition: Pro
  *     requires: skilladdon_decay
+ *     product: Video Time
  *     ---
  *
  *     # Watching a video
@@ -217,6 +218,25 @@ class front_matter {
         }
         $value = trim($value);
         return \core_text::strlen($value) <= 30 ? $value : '';
+    }
+
+    /**
+     * The name of the product the document belongs to, as it is sold.
+     *
+     * A plugin's Moodle name is not always the product's: the course format of
+     * Kickstart is called "Kickstart format". Written once, usually in the About
+     * article, it names the whole component wherever the documentation is listed.
+     *
+     * @param array $meta the parsed metadata
+     * @return string the product name, '' when absent or too long
+     */
+    public static function product(array $meta): string {
+        $value = $meta['product'] ?? '';
+        if (is_array($value)) {
+            return '';
+        }
+        $value = clean_param(trim($value), PARAM_TEXT);
+        return \core_text::strlen($value) <= 60 ? $value : '';
     }
 
     /**

@@ -211,4 +211,41 @@ final class targeting_test extends \advanced_testcase {
 
         $this->assertSame(0, front_matter::order([]));
     }
+
+    /**
+     * A course creator is read as a teacher where they can create courses.
+     *
+     * @return void
+     */
+    public function test_a_course_creator_reads_the_teacher_articles(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $category = $this->getDataGenerator()->create_category();
+        $creator = $this->getDataGenerator()->create_user();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'coursecreator']);
+        $this->getDataGenerator()->role_assign($roleid, $creator->id, \context_coursecat::instance($category->id)->id);
+        $this->setUser($creator);
+
+        $audiences = targeting::audiences_for_user(\context_coursecat::instance($category->id));
+        $this->assertContains('teacher', $audiences);
+        $this->assertNotContains('manager', $audiences);
+        $this->assertNotContains('student', $audiences);
+
+        // Elsewhere they create nothing, so they are nobody in particular there.
+        $other = $this->getDataGenerator()->create_category();
+        $this->assertContains('student', targeting::audiences_for_user(\context_coursecat::instance($other->id)));
+    }
+
+    /**
+     * The product name is read from the front matter.
+     *
+     * @return void
+     */
+    public function test_a_document_can_name_its_product(): void {
+        [$meta] = front_matter::split("---\nproduct: Kickstart\n---\n\n# About Kickstart\n");
+        $this->assertSame('Kickstart', front_matter::product($meta));
+        [$meta] = front_matter::split("# No front matter\n");
+        $this->assertSame('', front_matter::product($meta));
+    }
 }

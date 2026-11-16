@@ -58,7 +58,7 @@ class targeting {
      * article is the answer. The student guide is never included this way (see
      * audiences_for_user()), so it stays one click away for staff.
      *
-     * @var array<string, string>
+     * @var array<string, string|string[]>
      */
     const AUDIENCE_CAPABILITIES = [
         // Site administrators pass every capability check, which is what makes
@@ -68,8 +68,10 @@ class targeting {
         // moodle/course:update, is held by editing teachers as well, and would
         // have handed every teacher the manager's guide.
         'manager' => 'moodle/category:manage',
-        // Held by both editing and non-editing teachers, and by no student.
-        'teacher' => 'moodle/course:viewhiddenactivities',
+        // Held by both editing and non-editing teachers, and by no student. Course
+        // creators hold neither, but they set up courses, which is what the
+        // teacher articles are about, so creating a course counts as well.
+        'teacher' => ['moodle/course:viewhiddenactivities', 'moodle/course:create'],
     ];
 
     /** @var string What somebody is when they are none of the above. */
@@ -195,10 +197,10 @@ class targeting {
         $audiences = [self::AUDIENCE_ANY];
 
         $matched = false;
-        foreach (self::AUDIENCE_CAPABILITIES as $audience => $capability) {
+        foreach (self::AUDIENCE_CAPABILITIES as $audience => $capabilities) {
             // Once the reader matched, every audience below is theirs too. The
             // order of AUDIENCE_CAPABILITIES is what makes "below" meaningful.
-            if ($matched || has_capability($capability, $context)) {
+            if ($matched || has_any_capability((array) $capabilities, $context)) {
                 $matched = true;
                 $audiences[] = $audience;
             }
