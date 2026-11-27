@@ -276,6 +276,23 @@ final class markdown_test extends \advanced_testcase {
     }
 
     /**
+     * A heading's edition mark is not part of its anchor, so links survive a change of edition.
+     *
+     * @return void
+     */
+    public function test_heading_anchor_leaves_out_the_edition(): void {
+        $this->resetAfterTest();
+
+        $raw = "# Title\n\n## **Template access** (Pro)\n\nText.\n\n## Size (in pixels)\n\nText.\n";
+        $result = markdown::process($raw, 'mod_forum', 'docs/a.md', \context_system::instance());
+
+        $this->assertStringContainsString('id="template-access"', $result['html']);
+        $this->assertStringContainsString('id="size-in-pixels"', $result['html']);
+        $this->assertSame('Template access (Pro)', $result['toc'][1]['text']);
+        $this->assertSame('Premium', markdown::strip_edition('Premium'));
+    }
+
+    /**
      * The edition from the front matter is shown next to the title, with a full label for screen readers.
      *
      * @return void

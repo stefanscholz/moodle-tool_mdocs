@@ -25,6 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['addpage'] = 'Add page';
+$string['articlecount'] = '{$a} articles';
 $string['audience_admin'] = 'Administrator';
 $string['audience_any'] = 'Everyone';
 $string['audience_developer'] = 'Developer';
@@ -121,6 +122,7 @@ $string['scancore'] = 'Include core subsystems';
 $string['scancore_desc'] = 'Also scan Moodle core subsystems (not just installed plugins) for documentation.';
 $string['searchdocs'] = 'Search documentation';
 $string['searchplaceholder'] = 'Search documentation…';
+$string['sections'] = 'Sections';
 $string['settings'] = 'Settings';
 $string['sitedocumentation'] = 'Site documentation';
 $string['sourcepath'] = 'Source: {$a}';

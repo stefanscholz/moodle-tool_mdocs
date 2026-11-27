@@ -32,11 +32,18 @@
             {
                 "component": "mod_videotime",
                 "displayname": "Video Time",
+                "firsturl": "https://example.com/view.php",
+                "hassubtitle": true,
+                "subtitle": "Video Time adds video activities to Moodle courses.",
+                "countlabel": "32 articles",
+                "hassections": true,
+                "hassubgroups": true,
                 "hasdocs": true,
                 "docs": [{"title": "Overview", "url": "https://example.com/view.php"}],
                 "sections": [
                     {
                         "displayname": "Installation and setup",
+                        "firsturl": "https://example.com/view.php",
                         "docs": [{"title": "Installation", "url": "https://example.com/view.php"}]
                     }
                 ],
@@ -44,6 +51,7 @@
                     {
                         "component": "videotimeplugin_analysis",
                         "displayname": "Analysis",
+                        "firsturl": "https://example.com/view.php",
                         "docs": [{"title": "Admin guide", "url": "https://example.com/view.php"}]
                     }
                 ]
@@ -81,10 +89,13 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h3 class="card-title h5 mb-1">{{displayname}}</h3>
-                            <p class="text-muted small mb-2">{{component}}</p>
+                            <h3 class="card-title h5 mb-1">
+                                {{#firsturl}}<a href="{{firsturl}}">{{displayname}}</a>{{/firsturl}}
+                                {{^firsturl}}{{displayname}}{{/firsturl}}
+                            </h3>
+                            {{#hassubtitle}}<p class="mb-2">{{subtitle}}</p>{{/hassubtitle}}
                             {{#hasdocs}}
-                                <ul class="list-unstyled mb-0">
+                                <ul class="list-unstyled mb-2">
                                     {{#docs}}
                                         <li class="mb-1">
                                             <a href="{{url}}">{{title}}</a>
@@ -97,40 +108,26 @@
                                     {{/docs}}
                                 </ul>
                             {{/hasdocs}}
-                            {{#sections}}
-                                <div class="tool-mdocs-section mt-2">
-                                    <h4 class="h6 mb-1">{{displayname}}</h4>
-                                    <ul class="list-unstyled mb-0">
-                                        {{#docs}}
-                                            <li class="mb-1">
-                                                <a href="{{url}}">{{title}}</a>
-                                                {{#isdraft}}<span class="badge badge-secondary">{{draftbadge}}</span>{{/isdraft}}
-                                                {{#editurl}}
-                                                    <a href="{{editurl}}" class="small ml-1">{{#str}}edit{{/str}}</a>
-                                                    <a href="{{deleteurl}}" class="small text-danger ml-1">{{#str}}delete{{/str}}</a>
-                                                {{/editurl}}
-                                            </li>
-                                        {{/docs}}
+                            {{#hassections}}
+                                <ul class="list-unstyled tool-mdocs-sections mb-2" aria-label="{{#str}}sections, tool_mdocs{{/str}}">
+                                    {{#sections}}
+                                        <li><a href="{{firsturl}}">{{displayname}}</a></li>
+                                    {{/sections}}
+                                    {{#subgroups}}
+                                        <li><a href="{{firsturl}}">{{displayname}}</a></li>
+                                    {{/subgroups}}
+                                </ul>
+                            {{/hassections}}
+                            {{^hassections}}
+                                {{#hassubgroups}}
+                                    <ul class="list-unstyled tool-mdocs-sections mb-2" aria-label="{{#str}}sections, tool_mdocs{{/str}}">
+                                        {{#subgroups}}
+                                            <li><a href="{{firsturl}}">{{displayname}}</a></li>
+                                        {{/subgroups}}
                                     </ul>
-                                </div>
-                            {{/sections}}
-                            {{#subgroups}}
-                                <div class="tool-mdocs-subgroup mt-2">
-                                    <h4 class="h6 text-muted mb-1">{{displayname}}</h4>
-                                    <ul class="list-unstyled mb-0">
-                                        {{#docs}}
-                                            <li class="mb-1">
-                                            <a href="{{url}}">{{title}}</a>
-                                            {{#isdraft}}<span class="badge badge-secondary">{{draftbadge}}</span>{{/isdraft}}
-                                            {{#editurl}}
-                                                <a href="{{editurl}}" class="small ml-1">{{#str}}edit{{/str}}</a>
-                                                <a href="{{deleteurl}}" class="small text-danger ml-1">{{#str}}delete{{/str}}</a>
-                                            {{/editurl}}
-                                        </li>
-                                        {{/docs}}
-                                    </ul>
-                                </div>
-                            {{/subgroups}}
+                                {{/hassubgroups}}
+                            {{/hassections}}
+                            <p class="text-muted small mb-0">{{countlabel}}</p>
                         </div>
                     </div>
                 </div>

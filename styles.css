@@ -50,6 +50,24 @@
     display: block;
 }
 
+.tool-mdocs-sidebar .tool-mdocs-product-title {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tool-mdocs-sidebar .tool-mdocs-tree-single > .tool-mdocs-tree-docs {
+    padding-left: 0 !important; /* Overrides the .pl-3 of the multi-product tree. */
+}
+
+.tool-mdocs-index .tool-mdocs-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+}
+
 .tool-mdocs-section-title {
     display: block;
     margin-top: 0.5rem;

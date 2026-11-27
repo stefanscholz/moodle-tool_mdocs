@@ -68,6 +68,12 @@ class index_page implements \renderable, \templatable {
         $records = $this->index->get_all();
         $pagerecords = $this->pages->get_pages($this->canmanagepages);
         $groups = nav_tree::build($records, null, $pagerecords, null, $this->canmanagepages);
+        foreach ($groups as &$group) {
+            $group['subtitle'] = self::subtitle($records, $group['component']);
+            $group['hassubtitle'] = $group['subtitle'] !== '';
+            $group['countlabel'] = get_string('articlecount', 'tool_mdocs', $group['doccount']);
+        }
+        unset($group);
         $lastindexed = $this->index->get_last_indexed();
         $total = count($records) + count($pagerecords);
 
@@ -87,5 +93,63 @@ class index_page implements \renderable, \templatable {
             'sesskey'        => sesskey(),
             'searchurl'      => (new \moodle_url('/admin/tool/mdocs/index.php'))->out(false),
         ];
+    }
+
+    /**
+     * The product's subtitle: the first paragraph after the title of its first document.
+     *
+     * The documentation standard makes that paragraph one sentence on what the
+     * product does, written for exactly this place. Only the first document of each
+     * product is read, so the overview stays cheap however much documentation is
+     * installed.
+     *
+     * @param \stdClass[] $records index rows, sorted by component and order
+     * @param string $component the group's component, '' for site documentation
+     * @return string plain text, '' if there is none
+     */
+    protected static function subtitle(array $records, string $component): string {
+        if ($component === '') {
+            return '';
+        }
+        $first = null;
+        foreach ($records as $record) {
+            if ($record->component === $component) {
+                $first = $record;
+                break;
+            }
+        }
+        $dir = $first ? \core_component::get_component_directory($component) : null;
+        $path = $dir ? $dir . '/' . $first->relpath : '';
+        if ($path === '' || !is_readable($path)) {
+            return '';
+        }
+        $text = (string) file_get_contents($path, false, null, 0, 8192);
+        // Leave out the front matter and everything up to the level-one heading.
+        $text = preg_replace('/\A---\R.*?\R---\R/s', '', $text);
+        $lines = preg_split('/\R/', $text);
+        $paragraph = [];
+        $aftertitle = false;
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if (!$aftertitle) {
+                $aftertitle = strpos($line, '# ') === 0;
+                continue;
+            }
+            if ($line === '') {
+                if ($paragraph) {
+                    break;
+                }
+                continue;
+            }
+            if (preg_match('/^(#|>|[-*+] |\||\d+\. )/', $line)) {
+                break;
+            }
+            $paragraph[] = $line;
+        }
+        if (!$paragraph) {
+            return '';
+        }
+        $html = markdown_to_html(implode(' ', $paragraph));
+        return trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }

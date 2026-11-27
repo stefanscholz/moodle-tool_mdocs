@@ -210,4 +210,28 @@ final class nav_tree_test extends \advanced_testcase {
         $this->assertNotSame('Discussions', $moodlename);
         $this->assertSame(nav_tree::component_name('mod_assign'), nav_tree::component_name('mod_assign'));
     }
+
+    /**
+     * Subplugins belong to their parent's group; each group and section knows its first document.
+     *
+     * @return void
+     */
+    public function test_top_component_and_first_documents(): void {
+        $this->resetAfterTest();
+
+        $this->assertSame('mod_assign', nav_tree::top_component('assignsubmission_file'));
+        $this->assertSame('mod_forum', nav_tree::top_component('mod_forum'));
+        $this->assertSame('', nav_tree::top_component(''));
+
+        $records = [];
+        foreach ([['About', 'docs/introduction/README.md'], ['Installation', 'docs/setup/installation.md']] as $i => [$t, $p]) {
+            $record = $this->record('mod_forum', $t, 'g' . $i);
+            $record->relpath = $p;
+            $records[] = $record;
+        }
+        $group = $this->by_component(nav_tree::build($records))['mod_forum'];
+
+        $this->assertStringContainsString('doc=g0', $group['firsturl']);
+        $this->assertStringContainsString('doc=g1', $group['sections'][1]['firsturl']);
+    }
 }

@@ -247,6 +247,20 @@ class nav_tree {
     }
 
     /**
+     * The top-level group a component's documents are listed in: its parent plugin
+     * for a subplugin, otherwise the component itself.
+     *
+     * @param string $component frankenstyle component, '' for site documentation
+     * @return string the group's component, '' for the site documentation group
+     */
+    public static function top_component(string $component): string {
+        if ($component === '') {
+            return '';
+        }
+        return self::parent_component($component) ?? $component;
+    }
+
+    /**
      * Resolve the parent plugin of a subplugin component, if any.
      *
      * @param string $component frankenstyle component
@@ -279,6 +293,7 @@ class nav_tree {
             $sections = array_values($group['sections']);
             foreach ($sections as &$section) {
                 $section['hasactive'] = self::any_active($section['docs']);
+                $section['firsturl'] = $section['docs'][0]['url'] ?? '';
                 $doccount += count($section['docs']);
                 $hasactive = $hasactive || $section['hasactive'];
             }
@@ -288,6 +303,7 @@ class nav_tree {
 
             foreach ($subgroups as &$subgroup) {
                 $subactive = self::any_active($subgroup['docs']);
+                $subgroup['firsturl'] = $subgroup['docs'][0]['url'] ?? '';
                 $subgroup['doccount'] = count($subgroup['docs']);
                 $subgroup['hasactive'] = $subactive;
                 $doccount += $subgroup['doccount'];
@@ -299,6 +315,12 @@ class nav_tree {
             $group['hassubgroups'] = !empty($subgroups);
             $group['hasdocs']      = !empty($group['docs']);
             $group['doccount']     = $doccount;
+            // The group's start page: its first document, which is the About article
+            // when the plugin follows the documentation standard.
+            $group['firsturl']     = $group['docs'][0]['url']
+                ?? $sections[0]['firsturl']
+                ?? $subgroups[0]['firsturl']
+                ?? '';
             $group['hasactive']    = $hasactive;
         }
         unset($group);

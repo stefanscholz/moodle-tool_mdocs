@@ -239,7 +239,9 @@ class markdown {
             }
             $id = $heading->getAttribute('id');
             if ($id === '') {
-                $id = self::unique_slug($text, $used);
+                // The edition mark after a heading, "Template access (Pro)", is not part
+                // of the anchor: links keep working when a feature changes edition.
+                $id = self::unique_slug(self::strip_edition($text), $used);
                 $heading->setAttribute('id', $id);
             } else {
                 $used[$id] = true;
@@ -255,6 +257,19 @@ class markdown {
 
     /** @var string[] Edition names that "**Label** (Edition)" turns into a pill. */
     const EDITION_LABELS = ['Plus', 'Pro', 'Premium'];
+
+    /**
+     * Remove a trailing edition mark from a heading's text: "Template access (Pro)" becomes
+     * "Template access".
+     *
+     * @param string $text the heading's text
+     * @return string
+     */
+    public static function strip_edition(string $text): string {
+        $names = implode('|', array_map(fn($name) => preg_quote($name, '/'), self::EDITION_LABELS));
+        $stripped = trim((string) preg_replace('/\s*\((' . $names . ')\)\s*$/', '', $text));
+        return $stripped === '' ? $text : $stripped;
+    }
 
     /** @var string[] Callout labels, as written at the start of a quote, and their style. */
     const CALLOUTS = ['Note:' => 'note', 'Important:' => 'important', 'Tip:' => 'tip'];

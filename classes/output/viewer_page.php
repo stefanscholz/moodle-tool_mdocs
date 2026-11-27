@@ -135,9 +135,18 @@ class viewer_page implements \renderable, \templatable {
             $this->canmanagepages
         );
 
+        // The sidebar shows the documentation of the current product only; the
+        // other products are one step away on the Documentation Center page.
+        $current = nav_tree::top_component((string) ($this->filedoc->component ?? $this->userpage->component ?? ''));
+        $own = array_values(array_filter($tree, fn($group) => $group['component'] === $current));
+        if ($own) {
+            $tree = $own;
+        }
+
         return $data + [
             'contenthtml' => $this->rendered['html'],
             'tree'        => $tree,
+            'singletree'  => count($tree) === 1,
             'indexurl'    => (new \moodle_url('/admin/tool/mdocs/index.php'))->out(false),
         ];
     }

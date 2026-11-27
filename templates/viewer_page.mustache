@@ -27,9 +27,11 @@
         "contenthtml": "<h1 id=\"overview\">Overview</h1><p>Hello.</p>",
         "sourcelabel": "Source: mod_forum/readme.md",
         "docslabel": "Forum documentation",
+        "singletree": true,
         "tree": [
             {
                 "displayname": "Video Time",
+                "firsturl": "https://example.com/view.php",
                 "hasactive": true,
                 "docs": [{"title": "Overview", "url": "https://example.com/view.php", "active": true}],
                 "sections": [
@@ -57,10 +59,15 @@
                    data-region="mdocs-filter" placeholder="{{#str}}filterplaceholder, tool_mdocs{{/str}}" autocomplete="off">
             <ul class="list-unstyled tool-mdocs-tree mb-0">
                 {{#tree}}
-                    <li class="tool-mdocs-tree-group {{#hasactive}}tool-mdocs-open{{/hasactive}}" data-region="mdocs-group">
-                        <button type="button" class="btn btn-link p-0 text-left tool-mdocs-group-toggle" data-action="toggle">
-                            {{displayname}}
-                        </button>
+                    <li class="tool-mdocs-tree-group {{#hasactive}}tool-mdocs-open{{/hasactive}}{{#singletree}} tool-mdocs-open tool-mdocs-tree-single{{/singletree}}" data-region="mdocs-group">
+                        {{#singletree}}
+                            <a href="{{firsturl}}" class="tool-mdocs-product-title">{{displayname}}</a>
+                        {{/singletree}}
+                        {{^singletree}}
+                            <button type="button" class="btn btn-link p-0 text-left tool-mdocs-group-toggle" data-action="toggle">
+                                {{displayname}}
+                            </button>
+                        {{/singletree}}
                         <ul class="list-unstyled pl-3 tool-mdocs-tree-docs">
                             {{#docs}}
                                 <li data-region="mdocs-doc">
