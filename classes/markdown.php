@@ -208,6 +208,7 @@ class markdown {
         $toc = self::add_anchors_and_toc($xpath, $root);
         self::mark_callouts($xpath, $root);
         self::mark_edition_labels($xpath, $root);
+        self::unlink_code($xpath, $root);
         self::wrap_tables($xpath, $root);
         if ($rewritelinks) {
             self::rewrite_links($xpath, $root, $component, $relpath);
@@ -343,7 +344,9 @@ class markdown {
      * Show "(Pro)" right after a bold label as a small pill.
      *
      * Only this exact pattern is changed, "**Mode** (Pro)", so ordinary text in
-     * parentheses is never touched. The parentheses stay in the text for screen
+     * parentheses is never touched. The label may also be an option value in
+     * italics, "*Preview image mode* (Premium)", or a capability in code,
+     * "`mod/videotime:view` (Pro)". The parentheses stay in the text for screen
      * readers and for copying, and are only hidden visually.
      *
      * @param \DOMXPath $xpath
@@ -356,7 +359,7 @@ class markdown {
 
         // Collect first: the loop below changes the tree it would be walking.
         $labels = [];
-        foreach ($xpath->query('.//strong', $root) as $strong) {
+        foreach ($xpath->query('.//strong | .//em | .//code', $root) as $strong) {
             $labels[] = $strong;
         }
         foreach ($labels as $strong) {
@@ -380,6 +383,29 @@ class markdown {
             $parent->insertBefore($dom->createTextNode($m[1]), $next);
             $parent->insertBefore($pill, $next);
             $next->data = $rest;
+        }
+    }
+
+    /**
+     * Remove links that Moodle's URL filter put inside code.
+     *
+     * An address in code is an example ("`https://vimeo.com/event/1234567`") and
+     * must not lead anywhere; the text stays as it is.
+     *
+     * @param \DOMXPath $xpath
+     * @param \DOMElement $root
+     */
+    protected static function unlink_code(\DOMXPath $xpath, \DOMElement $root): void {
+        $links = [];
+        foreach ($xpath->query('.//code//a | .//pre//a', $root) as $link) {
+            $links[] = $link;
+        }
+        foreach ($links as $link) {
+            $parent = $link->parentNode;
+            while ($link->firstChild) {
+                $parent->insertBefore($link->firstChild, $link);
+            }
+            $parent->removeChild($link);
         }
     }
 

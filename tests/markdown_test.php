@@ -276,6 +276,22 @@ final class markdown_test extends \advanced_testcase {
     }
 
     /**
+     * Option values in italics and capabilities in code get the pill too; links in code are removed.
+     *
+     * @return void
+     */
+    public function test_italic_and_code_labels_and_unlinked_code(): void {
+        $this->resetAfterTest();
+
+        $raw = "# Title\n\n*Preview image mode* (Premium) and `mod/forum:view` (Pro). "
+            . "For example `https://vimeo.com/event/1234567`.\n";
+        $html = markdown::process($raw, 'mod_forum', 'docs/a.md', \context_system::instance())['html'];
+
+        $this->assertSame(2, substr_count($html, 'tool-mdocs-pill-inline'));
+        $this->assertStringContainsString('<code>https://vimeo.com/event/1234567</code>', $html);
+    }
+
+    /**
      * A heading's edition mark is not part of its anchor, so links survive a change of edition.
      *
      * @return void
