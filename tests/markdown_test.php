@@ -309,6 +309,21 @@ final class markdown_test extends \advanced_testcase {
     }
 
     /**
+     * A heading with an edition looks like the other headings: the bold that marks its label goes.
+     *
+     * @return void
+     */
+    public function test_heading_with_edition_is_not_bold(): void {
+        $this->resetAfterTest();
+
+        $raw = "# Title\n\n## **Grade** (Pro)\n\nThe **Mode** (Pro) setting.\n";
+        $result = markdown::process($raw, 'mod_forum', 'docs/a.md', \context_system::instance());
+
+        $this->assertMatchesRegularExpression('~<h2 id="grade">Grade <span class="tool-mdocs-pill~', $result['html']);
+        $this->assertStringContainsString('<strong>Mode</strong> <span class="tool-mdocs-pill', $result['html']);
+    }
+
+    /**
      * The edition from the front matter is shown next to the title, with a full label for screen readers.
      *
      * @return void

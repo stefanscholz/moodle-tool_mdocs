@@ -144,11 +144,56 @@ class viewer_page implements \renderable, \templatable {
         }
 
         return $data + [
-            'contenthtml' => $this->rendered['html'],
+            'contenthtml' => self::add_page_contents($this->rendered['html'], $this->rendered['toc'] ?? []),
             'tree'        => $tree,
             'singletree'  => count($tree) === 1,
             'indexurl'    => (new \moodle_url('/admin/tool/mdocs/index.php'))->out(false),
         ];
+    }
+
+    /** @var int Articles with at least this many level-two headings get an "On this page" list. */
+    const PAGE_CONTENTS_MIN = 3;
+
+    /**
+     * Put a list of the article's level-two headings before the first of them.
+     *
+     * The block drawer has the full table of contents, but it is easily closed or
+     * overlooked; on a long article the sections should be visible where reading
+     * starts. Short articles do not get the list: it would be longer than they are.
+     *
+     * @param string $html the rendered document
+     * @param array $toc table-of-contents entries (each with level, text and id)
+     * @return string the document with the list
+     */
+    public static function add_page_contents(string $html, array $toc): string {
+        $sections = array_values(array_filter($toc, fn($item) => (int) $item['level'] === 2));
+        if (count($sections) < self::PAGE_CONTENTS_MIN) {
+            return $html;
+        }
+
+        $items = '';
+        foreach ($sections as $item) {
+            $text = \tool_mdocs\markdown::strip_edition((string) $item['text']);
+            $label = s($text);
+            if ($text !== $item['text']) {
+                // The edition stays visible in the list, as a pill like the one in the heading.
+                $edition = trim(substr((string) $item['text'], strlen($text)), " ()");
+                $label .= ' <span class="tool-mdocs-pill tool-mdocs-pill-inline">'
+                    . '<span class="tool-mdocs-sr">(</span>' . s($edition) . '<span class="tool-mdocs-sr">)</span></span>';
+            }
+            $items .= \html_writer::tag('li', \html_writer::link('#' . rawurlencode($item['id']), $label));
+        }
+        $title = get_string('tableofcontents', 'tool_mdocs');
+        $nav = \html_writer::tag(
+            'nav',
+            \html_writer::tag('p', s($title), ['class' => 'tool-mdocs-pagecontents-title'])
+                . \html_writer::tag('ul', $items),
+            ['class' => 'tool-mdocs-pagecontents', 'aria-label' => $title]
+        );
+
+        $count = 0;
+        $result = preg_replace('~<h2[\s>]~', $nav . '$0', $html, 1, $count);
+        return $count ? $result : $html;
     }
 
     /**

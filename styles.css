@@ -198,6 +198,24 @@
     border: 0;
 }
 
+/* "On this page" at the top of a long article: the sections, before the first one. */
+.tool-mdocs-markdown .tool-mdocs-pagecontents {
+    margin: 1rem 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #dee2e6;
+    background-color: #f8f9fa;
+}
+
+.tool-mdocs-markdown .tool-mdocs-pagecontents-title {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.tool-mdocs-markdown .tool-mdocs-pagecontents ul {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+}
+
 /* Edition pills: above the title for a whole document ("edition: Pro"), and
    after a bold label for a single setting ("**Mode** (Pro)"). The edition is
    always text, so the meaning does not depend on the colour. */

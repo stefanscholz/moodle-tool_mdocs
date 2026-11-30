@@ -383,6 +383,15 @@ class markdown {
             $parent->insertBefore($dom->createTextNode($m[1]), $next);
             $parent->insertBefore($pill, $next);
             $next->data = $rest;
+
+            // In a heading, the bold only marks the label for the pill: "## **Grade** (Pro)"
+            // must look like any other heading of its level, so the bold goes.
+            if ($strong->nodeName === 'strong' && preg_match('/^h[1-6]$/', $parent->nodeName)) {
+                while ($strong->firstChild) {
+                    $parent->insertBefore($strong->firstChild, $strong);
+                }
+                $parent->removeChild($strong);
+            }
         }
     }
 
