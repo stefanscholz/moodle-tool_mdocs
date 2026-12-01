@@ -92,28 +92,6 @@
     letter-spacing: 0.02em;
 }
 
-.tool-mdocs-toc-list .tool-mdocs-toc-l3 {
-    padding-left: 0.75rem;
-}
-
-.tool-mdocs-toc-list .tool-mdocs-toc-l4 {
-    padding-left: 1.5rem;
-}
-
-.tool-mdocs-toc-list a {
-    display: block;
-    padding: 0.1rem 0;
-    color: inherit;
-    text-decoration: none;
-}
-
-.tool-mdocs-toc-list a.tool-mdocs-toc-active {
-    font-weight: 600;
-    border-left: 2px solid currentColor;
-    padding-left: 0.4rem;
-    margin-left: -0.5rem;
-}
-
 /* Grid columns are flex items and default to min-width:auto, which lets wide
    content (tables, long code) push a column past its track and overlap its
    neighbours. Allowing the columns to shrink keeps each pane in its lane. */

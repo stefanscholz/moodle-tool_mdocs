@@ -97,10 +97,6 @@ $PAGE->navbar->add($title, $pageurl);
 /** @var \tool_mdocs\output\renderer $output */
 $output = $PAGE->get_renderer('tool_mdocs');
 
-// Publish the "On this page" table of contents as a fake block, so it lives in
-// the collapsible block drawer and can be hidden entirely by closing it.
-\tool_mdocs\output\toc_block::add_to_page($PAGE, $output, $rendered['toc']);
-
 echo $OUTPUT->header();
 echo $output->render($renderable);
 echo $OUTPUT->footer();

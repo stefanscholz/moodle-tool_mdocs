@@ -157,9 +157,7 @@ class viewer_page implements \renderable, \templatable {
     /**
      * Put a list of the article's level-two headings before the first of them.
      *
-     * The block drawer has the full table of contents, but it is easily closed or
-     * overlooked; on a long article the sections should be visible where reading
-     * starts. Short articles do not get the list: it would be longer than they are.
+     * On a long article the sections should be visible where reading starts. Short articles do not get the list: it would be longer than they are.
      *
      * @param string $html the rendered document
      * @param array $toc table-of-contents entries (each with level, text and id)

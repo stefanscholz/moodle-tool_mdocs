@@ -17,8 +17,8 @@
 {{!
     @template tool_mdocs/viewer_page
 
-    Single-document viewer: sidebar tree and rendered content. The table of
-    contents is published separately as a fake block in the block drawer.
+    Single-document viewer: sidebar tree and rendered content. Long articles
+    carry an "On this page" list of their sections inside the content.
 
     Example context (json):
     {
@@ -134,8 +134,7 @@
     </div>
 </div>
 {{#js}}
-require(['tool_mdocs/sidebar', 'tool_mdocs/toc'], function(Sidebar, Toc) {
+require(['tool_mdocs/sidebar'], function(Sidebar) {
     Sidebar.init();
-    Toc.init();
 });
 {{/js}}

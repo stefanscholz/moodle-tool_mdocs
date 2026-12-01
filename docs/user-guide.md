@@ -234,10 +234,9 @@ work: a link to another `.md` file opens it in the viewer, and images are served
 through a hardened endpoint that only serves files from inside that plugin's own
 directory, to holders of `tool/mdocs:view`.
 
-**"On this page"** is the table of contents, built from the headings. It lives in
-the **block drawer** on the right, so you can collapse it away entirely by closing
-the drawer when you want the width back. The current heading highlights as you
-scroll.
+**"On this page"** lists the sections (second-level headings) of a long article,
+as links. It appears inside the article, just before the first section, on
+articles with three or more sections.
 
 ## Subplugins are folded into their parent
 
