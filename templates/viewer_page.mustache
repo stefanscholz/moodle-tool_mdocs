@@ -57,7 +57,11 @@
             <a href="{{indexurl}}" class="d-inline-block mb-2">&laquo; {{#str}}backtoindex, tool_mdocs{{/str}}</a>
             <label class="sr-only" for="tool-mdocs-filter">{{#str}}filterplaceholder, tool_mdocs{{/str}}</label>
             <input type="text" id="tool-mdocs-filter" class="form-control form-control-sm mb-2"
-                   data-region="mdocs-filter" placeholder="{{#str}}filterplaceholder, tool_mdocs{{/str}}" autocomplete="off">
+                   data-region="mdocs-filter" placeholder="{{#str}}filterplaceholder, tool_mdocs{{/str}}" autocomplete="off"
+                   aria-describedby="tool-mdocs-filter-count">
+            {{! How many articles the filter leaves, read out politely after typing stops. }}
+            <p class="small text-muted mb-2" id="tool-mdocs-filter-count" data-region="mdocs-filter-count"
+               role="status" aria-live="polite" aria-atomic="true"></p>
             <ul class="list-unstyled tool-mdocs-tree mb-0">
                 {{#tree}}
                     <li class="tool-mdocs-tree-group {{#hasactive}}tool-mdocs-open{{/hasactive}}{{#singletree}} tool-mdocs-open tool-mdocs-tree-single{{/singletree}}" data-region="mdocs-group">

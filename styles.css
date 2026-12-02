@@ -160,7 +160,8 @@
 
 .tool-mdocs-markdown table th,
 .tool-mdocs-markdown table td {
-    border: 1px solid rgba(0, 0, 0, 0.15);
+    /* About 3.4:1 against a white background (WCAG 1.4.11 asks for 3:1). */
+    border: 1px solid rgba(0, 0, 0, 0.45);
     padding: 0.4rem 0.6rem;
 }
 
@@ -186,8 +187,8 @@
 .tool-mdocs-markdown .tool-mdocs-pagecontents {
     margin: 1rem 0 1.5rem;
     padding: 0.75rem 1rem;
-    border-left: 3px solid #dee2e6;
-    background-color: #f8f9fa;
+    border-left: 3px solid var(--bs-border-color, #dee2e6);
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
 }
 
 .tool-mdocs-markdown .tool-mdocs-pagecontents-title {
@@ -213,10 +214,10 @@
     font-size: 0.8em;
     font-weight: 600;
     line-height: 1.4;
-    color: #0b4f8a;
+    color: var(--bs-primary-text-emphasis, #0b4f8a);
     white-space: nowrap;
-    background-color: #e7f1fa;
-    border: 1px solid #0f6cbf;
+    background-color: var(--bs-primary-bg-subtle, #e7f1fa);
+    border: 1px solid var(--bs-primary, #0f6cbf);
     border-radius: 1rem;
 }
 
@@ -234,7 +235,9 @@
 }
 
 /* Callouts: "> **Note:**", "> **Important:**" and "> **Tip:**". The label stays
-   in the text; the colour only repeats it. */
+   in the text; the colour only repeats it. Colours come from the theme (Moodle 5.0+)
+   so that a theme's palette, or a dark theme, carries through; the fallbacks are
+   Boost's own for Moodle 4.5. */
 .tool-mdocs-markdown blockquote.tool-mdocs-callout {
     padding: 0.75rem 1rem;
     margin: 0 0 1rem;
@@ -248,18 +251,18 @@
 }
 
 .tool-mdocs-markdown .tool-mdocs-callout-note {
-    background-color: #e7f1fa;
-    border-left-color: #0f6cbf;
+    background-color: var(--bs-primary-bg-subtle, #e7f1fa);
+    border-left-color: var(--bs-primary, #0f6cbf);
 }
 
 .tool-mdocs-markdown .tool-mdocs-callout-important {
-    background-color: #fbeaea;
-    border-left-color: #ca3120;
+    background-color: var(--bs-danger-bg-subtle, #fbeaea);
+    border-left-color: var(--bs-danger, #ca3120);
 }
 
 .tool-mdocs-markdown .tool-mdocs-callout-tip {
-    background-color: #ebf4ea;
-    border-left-color: #357a32;
+    background-color: var(--bs-success-bg-subtle, #ebf4ea);
+    border-left-color: var(--bs-success, #357a32);
 }
 
 /* Markdown editor: toolbar, tabs and preview pane. */
@@ -425,4 +428,9 @@
     .tool-mdocs-external-icon {
         background-color: LinkText;
     }
+}
+
+/* No gap under the filter while there is no count to show. */
+.tool-mdocs-sidebar [data-region="mdocs-filter-count"]:empty {
+    margin: 0;
 }

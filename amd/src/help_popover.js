@@ -170,7 +170,7 @@ const drag = (win, e) => {
  * way to get it out from in front of what it is explaining.
  *
  * @param {HTMLElement} win the window
- * @param {KeyboardEvent} e a key pressed while the header had focus
+ * @param {KeyboardEvent} e a key pressed while the move button had focus
  * @return {Boolean} whether the key was one of ours
  */
 const nudge = (win, e) => {
@@ -270,14 +270,17 @@ const initWindow = (win, root) => {
 
     const header = win.querySelector('[data-region="mdocs-window-drag"]');
 
+    const mover = win.querySelector('[data-action="move-window"]');
+
     header.addEventListener('pointerdown', (e) => {
-        // Not when the press was meant for the buttons sitting in the header.
-        if (!e.target.closest('button, a')) {
+        // Not when the press was meant for the other buttons sitting in the header.
+        const control = e.target.closest('button, a');
+        if (!control || control === mover) {
             drag(win, e);
         }
     });
 
-    header.addEventListener('keydown', (e) => {
+    mover.addEventListener('keydown', (e) => {
         if (nudge(win, e)) {
             e.preventDefault();
         }

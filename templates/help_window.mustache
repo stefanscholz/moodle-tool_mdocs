@@ -32,12 +32,19 @@
 <div class="tool-mdocs-help-window" data-region="mdocs-help-doc" data-popouturl="{{popouturl}}"
      role="dialog" aria-labelledby="tool-mdocs-help-window-title" tabindex="-1" hidden>
     {{!
-        The header is the drag handle. It is focusable so that it can be moved and
-        resized from the keyboard as well as the mouse; the arrow keys move it and
-        the same keys with Ctrl held resize it.
+        The header is the drag handle for the mouse. From the keyboard the window is
+        moved by the move button: the arrow keys move it, and the same keys with Ctrl
+        held resize it. A button, so that screen readers announce it as something to
+        operate, with the keys as its description.
     }}
-    <div class="tool-mdocs-help-window-header" data-region="mdocs-window-drag" tabindex="0"
-         aria-label="{{#str}} movehelpwindow, tool_mdocs {{/str}}">
+    <div class="tool-mdocs-help-window-header" data-region="mdocs-window-drag">
+        <button type="button" class="btn btn-link btn-sm p-1 mr-1 me-1 icon-no-margin" data-action="move-window"
+                title="{{#str}} movehelpwindow, tool_mdocs {{/str}}"
+                aria-label="{{#str}} movehelpwindow, tool_mdocs {{/str}}"
+                aria-describedby="tool-mdocs-help-window-movehint">
+            <i class="fa fa-arrows" aria-hidden="true"></i>
+        </button>
+        <span class="tool-mdocs-sr" id="tool-mdocs-help-window-movehint">{{#str}} movehelpwindowhint, tool_mdocs {{/str}}</span>
         <h2 class="tool-mdocs-help-window-title h6 m-0 text-truncate" id="tool-mdocs-help-window-title"
             data-region="mdocs-window-title">{{#str}} helpforthispage, tool_mdocs {{/str}}</h2>
         <div class="tool-mdocs-help-window-actions">

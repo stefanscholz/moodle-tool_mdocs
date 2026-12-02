@@ -75,8 +75,9 @@
     {{$headeractions}}
         {{#canbrowse}}
             <a class="tool-mdocs-headeraction icon-no-margin" href="{{browseurl}}"
-               title="{{#str}} browsedocs, tool_mdocs {{/str}}">
-                {{#pix}} i/settings, core {{/pix}}
+               title="{{#str}} browsedocs, tool_mdocs {{/str}}"
+               aria-label="{{#str}} browsedocs, tool_mdocs {{/str}}">
+                <i class="fa fa-book-open fa-fw" aria-hidden="true"></i>
             </a>
         {{/canbrowse}}
     {{/headeractions}}
