@@ -26,37 +26,40 @@ namespace tool_mdocs\output;
  */
 final class viewer_page_test extends \advanced_testcase {
     /**
-     * A long article lists its sections before the first one; the edition is a pill, not part of the link text.
+     * A long article lists its sections before the first one, by name only: no edition.
      *
      * @return void
      */
     public function test_long_article_gets_page_contents(): void {
-        $html = '<h1 id="t">Title</h1><p>Intro.</p><h2 id="a">A</h2><h3 id="a1">A1</h3><h2 id="b">B</h2>'
-            . '<h2 id="grade">Grade <span class="tool-mdocs-pill">Pro</span></h2>';
+        $words = '<p>' . str_repeat('Lorem ipsum dolor sit amet. ', 125) . '</p>';
+        $html = '<h1 id="t">Title</h1><p>Intro.</p><h2 id="a">A</h2><h3 id="a1">A1</h3>' . $words . '<h2 id="b">B</h2>'
+            . '<h2 id="template-access">Template access <span class="tool-mdocs-pill">Pro</span></h2>';
         $toc = [
             ['level' => 1, 'text' => 'Title', 'id' => 't'],
             ['level' => 2, 'text' => 'A', 'id' => 'a'],
             ['level' => 3, 'text' => 'A1', 'id' => 'a1'],
             ['level' => 2, 'text' => 'B', 'id' => 'b'],
-            ['level' => 2, 'text' => 'Grade (Pro)', 'id' => 'grade'],
+            ['level' => 2, 'text' => 'Template access (Pro)', 'id' => 'template-access'],
         ];
 
         $result = viewer_page::add_page_contents($html, $toc);
 
         $this->assertStringContainsString('<p>Intro.</p><nav class="tool-mdocs-pagecontents"', $result);
         $this->assertStringContainsString('<a href="#a">A</a>', $result);
-        $this->assertStringContainsString('<a href="#grade">Grade <span class="tool-mdocs-pill', $result);
+        $this->assertStringContainsString('<a href="#template-access">Template access</a>', $result);
         $this->assertStringNotContainsString('href="#a1"', $result);
         $this->assertSame(1, substr_count($result, '<nav'));
+        $nav = substr($result, strpos($result, '<nav'), strpos($result, '</nav>') - strpos($result, '<nav'));
+        $this->assertStringNotContainsString('Pro', $nav);
     }
 
     /**
-     * Short articles stay as they are.
+     * Articles with fewer than three sections stay as they are.
      *
      * @return void
      */
-    public function test_short_article_has_no_page_contents(): void {
-        $html = '<h1 id="t">Title</h1><h2 id="a">A</h2><h2 id="b">B</h2>';
+    public function test_article_with_two_sections_has_no_page_contents(): void {
+        $html = '<h1 id="t">Title</h1><h2 id="a">A</h2><p>' . str_repeat('word ', 800) . '</p><h2 id="b">B</h2>';
         $toc = [
             ['level' => 1, 'text' => 'Title', 'id' => 't'],
             ['level' => 2, 'text' => 'A', 'id' => 'a'],
@@ -64,5 +67,33 @@ final class viewer_page_test extends \advanced_testcase {
         ];
 
         $this->assertSame($html, viewer_page::add_page_contents($html, $toc));
+    }
+
+    /**
+     * Short articles stay as they are, however many sections they have.
+     *
+     * @return void
+     */
+    public function test_short_article_has_no_page_contents(): void {
+        $html = '<h1 id="t">Title</h1><h2 id="a">A</h2><p>' . str_repeat('word ', 400) . '</p>'
+            . '<h2 id="b">B</h2><h2 id="c">C</h2>';
+        $toc = [
+            ['level' => 1, 'text' => 'Title', 'id' => 't'],
+            ['level' => 2, 'text' => 'A', 'id' => 'a'],
+            ['level' => 2, 'text' => 'B', 'id' => 'b'],
+            ['level' => 2, 'text' => 'C', 'id' => 'c'],
+        ];
+
+        $this->assertSame($html, viewer_page::add_page_contents($html, $toc));
+    }
+
+    /**
+     * Words are counted in the text, not in the markup.
+     *
+     * @return void
+     */
+    public function test_count_words(): void {
+        $this->assertSame(0, viewer_page::count_words(''));
+        $this->assertSame(5, viewer_page::count_words('<ul><li>One</li><li>two</li></ul><p class="x">It&#39;s e.g. fine</p>'));
     }
 }
