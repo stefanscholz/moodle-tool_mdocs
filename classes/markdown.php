@@ -410,12 +410,24 @@ class markdown {
             $links[] = $link;
         }
         foreach ($links as $link) {
-            $parent = $link->parentNode;
-            while ($link->firstChild) {
-                $parent->insertBefore($link->firstChild, $link);
-            }
-            $parent->removeChild($link);
+            self::unwrap($link);
         }
+    }
+
+    /**
+     * Replace an element by its content: a link becomes its text.
+     *
+     * @param \DOMNode $element
+     */
+    protected static function unwrap(\DOMNode $element): void {
+        $parent = $element->parentNode;
+        if ($parent === null) {
+            return;
+        }
+        while ($element->firstChild) {
+            $parent->insertBefore($element->firstChild, $element);
+        }
+        $parent->removeChild($element);
     }
 
     /**
@@ -523,7 +535,12 @@ class markdown {
     protected static function rewrite_links(\DOMXPath $xpath, \DOMElement $root, string $component, string $relpath): void {
         $basedir = self::dirname_rel($relpath);
         $discovery = new discovery();
+        $index = new index_manager();
+        $links = [];
         foreach ($xpath->query('.//a[@href]', $root) as $link) {
+            $links[] = $link;
+        }
+        foreach ($links as $link) {
             if (!$link instanceof \DOMElement) {
                 continue;
             }
@@ -534,7 +551,27 @@ class markdown {
             }
 
             [$path, $fragment] = self::split_fragment($href);
-            $target = self::resolve_relative($basedir, rawurldecode($path));
+            $ref = rawurldecode($path);
+            $target = self::resolve_relative($basedir, $ref);
+
+            // A link that leaves the docs folder points into another product's folder:
+            // "../../dash/widgets/course-sections.md" from docs/section/article.md.
+            $other = self::resolve_outside_docs($basedir, $ref);
+            if ($other !== null && preg_match('/\.md$/i', $other[1])) {
+                // A document of this component at that path still wins, as before.
+                $own = $target === null ? null : $index->get_document(document::make_docid($component, $target));
+                $doc = $own ?? self::find_product_document($other[0], $other[1], $index);
+                if ($doc === null) {
+                    // The product is not installed, or the article is not here: keep the text only.
+                    self::unwrap($link);
+                    continue;
+                }
+                $params = ['component' => $doc->component, 'doc' => $doc->docid];
+                $url = new \moodle_url('/admin/tool/mdocs/view.php', $params);
+                $link->setAttribute('href', $url->out(false) . ($fragment !== '' ? '#' . $fragment : ''));
+                continue;
+            }
+
             if ($target === null) {
                 continue;
             }
@@ -551,6 +588,94 @@ class markdown {
                 $link->setAttribute('href', $url->out(false));
             }
         }
+    }
+
+    /** @var string The folder in a plugin that holds its documentation: a product folder, copied unchanged. */
+    const DOCS_ROOT = 'docs';
+
+    /**
+     * Resolve a relative link that leaves the docs folder into another product's folder.
+     *
+     * The documentation of every product is one folder, and the folders sit side by
+     * side where they are written. In a plugin, a product folder is the plugin's docs/
+     * folder, so "../../dash/widgets/course-sections.md" from
+     * docs/design-sections-and-activities/section-settings.md goes up out of docs/ and
+     * into the folder of the product "dash".
+     *
+     * @param string $basedir component-relative directory of the current document
+     * @param string $ref the relative reference
+     * @return array{0: string, 1: string}|null the product folder slug and the path in
+     *     that folder, or null when the link stays in the docs folder or is not of this kind
+     */
+    public static function resolve_outside_docs(string $basedir, string $ref): ?array {
+        $base = explode('/', $basedir);
+        if ($base[0] !== self::DOCS_ROOT) {
+            return null;
+        }
+        // The docs folder itself is marked, so a link back into it is recognised.
+        $segments = array_merge(["\0"], array_slice($base, 1));
+        foreach (explode('/', str_replace('\\', '/', $ref)) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                if (empty($segments)) {
+                    return null;
+                }
+                array_pop($segments);
+            } else {
+                $segments[] = $segment;
+            }
+        }
+        if (count($segments) < 2 || $segments[0] === "\0") {
+            return null;
+        }
+        return [\core_text::strtolower($segments[0]), implode('/', array_slice($segments, 1))];
+    }
+
+    /**
+     * The folder name of a product: "Video Time" is "video-time".
+     *
+     * @param string $product the product name
+     * @return string
+     */
+    public static function product_slug(string $product): string {
+        return trim((string) preg_replace('/\s+/u', '-', \core_text::strtolower(trim($product))), '-');
+    }
+
+    /**
+     * Find the indexed document at a path in another product's folder.
+     *
+     * The product is recognised by its name, which the About article gives in its front
+     * matter ("product: Video Time") and the index remembers per component. When several
+     * components name the same product, the one with the About article comes first.
+     *
+     * @param string $slug the product folder, "video-time"
+     * @param string $path the path inside that folder, "widgets/course-sections.md"
+     * @param index_manager $index
+     * @return \stdClass|null the document, null when the product or the article is not here
+     */
+    protected static function find_product_document(string $slug, string $path, index_manager $index): ?\stdClass {
+        $products = json_decode((string) get_config('tool_mdocs', 'productnames'), true);
+        if (!is_array($products)) {
+            return null;
+        }
+        $about = self::DOCS_ROOT . '/introduction/README.md';
+        $candidates = [];
+        foreach ($products as $component => $name) {
+            if (self::product_slug((string) $name) === $slug) {
+                $hasabout = $index->get_document(document::make_docid((string) $component, $about)) !== null;
+                $candidates[$hasabout ? 0 : 1][] = (string) $component;
+            }
+        }
+        ksort($candidates);
+        foreach (array_merge(...array_values($candidates)) as $component) {
+            $doc = $index->get_document(document::make_docid($component, self::DOCS_ROOT . '/' . $path));
+            if ($doc !== null) {
+                return $doc;
+            }
+        }
+        return null;
     }
 
     /**

@@ -230,6 +230,71 @@ final class markdown_test extends \advanced_testcase {
     }
 
     /**
+     * A relative link out of the docs folder goes to the product with that folder name.
+     *
+     * @return void
+     */
+    public function test_link_into_another_products_folder_points_at_its_document(): void {
+        $this->resetAfterTest();
+        set_config('productnames', json_encode([
+            'format_designer' => 'Designer', 'block_dash' => 'Dash', 'local_dash' => 'Dash',
+            'mod_videotime' => 'Video Time',
+        ]), 'tool_mdocs');
+        $this->index_document('block_dash', 'docs/introduction/README.md');
+        $docid = $this->index_document('block_dash', 'docs/widgets/course-sections.md');
+        $vtdocid = $this->index_document('mod_videotime', 'docs/settings/player.md');
+
+        $raw = "# Section settings\n\nSee [Course sections](../../dash/widgets/course-sections.md#layout)"
+            . " and [the player](../../video-time/settings/player.md).\n";
+        $result = markdown::process($raw, 'format_designer', 'docs/design-sections-and-activities/section-settings.md',
+            \context_system::instance());
+
+        $this->assertMatchesRegularExpression('~href="[^"]*view\.php\?component=block_dash&amp;doc=' . $docid
+            . '#layout">Course sections</a>~', $result['html']);
+        $this->assertStringContainsString('component=mod_videotime&amp;doc=' . $vtdocid . '"', $result['html']);
+        $this->assertStringNotContainsString('../', $result['html']);
+    }
+
+    /**
+     * A link into the folder of a product that is not here, or to an article that is not here, keeps its text only.
+     *
+     * @return void
+     */
+    public function test_link_into_a_missing_product_becomes_plain_text(): void {
+        $this->resetAfterTest();
+        set_config('productnames', json_encode(['block_dash' => 'Dash']), 'tool_mdocs');
+        $this->index_document('block_dash', 'docs/introduction/README.md');
+
+        $raw = "# Title\n\nSee [Widgets](../../dash/widgets/missing.md#a) and [Skills](../../skills/introduction/README.md).\n";
+        $result = markdown::process($raw, 'format_designer', 'docs/design/section-settings.md', \context_system::instance());
+
+        $this->assertStringContainsString('See Widgets and Skills.', $result['html']);
+        $this->assertStringNotContainsString('<a', $result['html']);
+    }
+
+    /**
+     * Links inside the docs folder, and to the plugin's own files, work as before.
+     *
+     * @return void
+     */
+    public function test_links_inside_the_docs_folder_are_unchanged(): void {
+        $this->resetAfterTest();
+        set_config('includeall', 1, 'tool_mdocs');
+
+        $this->assertNull(markdown::resolve_outside_docs('docs/design', '../manage/a.md'));
+        $this->assertNull(markdown::resolve_outside_docs('docs/design', '../../README.md'));
+        $this->assertNull(markdown::resolve_outside_docs('docs', '../../../x/a.md'));
+        $this->assertNull(markdown::resolve_outside_docs('', 'dash/a.md'));
+        $this->assertSame(['dash', 'widgets/a.md'], markdown::resolve_outside_docs('docs/design', '../../dash/widgets/a.md'));
+        $this->assertSame(['star-rating', 'a.md'], markdown::resolve_outside_docs('docs', '../star-rating/./a.md'));
+        $this->assertSame('video-time', markdown::product_slug(' Video  Time '));
+
+        $raw = "# Title\n\n[Other article](../manage/a.md)\n";
+        $result = markdown::process($raw, 'format_designer', 'docs/design/b.md', \context_system::instance());
+        $this->assertStringContainsString(document::make_docid('format_designer', 'docs/manage/a.md'), $result['html']);
+    }
+
+    /**
      * Code keeps the syntax as written, so documentation can show it.
      *
      * @return void
