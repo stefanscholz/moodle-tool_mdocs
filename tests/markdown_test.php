@@ -246,8 +246,8 @@ final class markdown_test extends \advanced_testcase {
 
         $raw = "# Section settings\n\nSee [Course sections](../../dash/widgets/course-sections.md#layout)"
             . " and [the player](../../video-time/settings/player.md).\n";
-        $result = markdown::process($raw, 'format_designer', 'docs/design-sections-and-activities/section-settings.md',
-            \context_system::instance());
+        $relpath = 'docs/design-sections-and-activities/section-settings.md';
+        $result = markdown::process($raw, 'format_designer', $relpath, \context_system::instance());
 
         $this->assertMatchesRegularExpression('~href="[^"]*view\.php\?component=block_dash&amp;doc=' . $docid
             . '#layout">Course sections</a>~', $result['html']);
