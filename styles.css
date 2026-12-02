@@ -160,9 +160,15 @@
 
 .tool-mdocs-markdown table th,
 .tool-mdocs-markdown table td {
-    /* About 3.4:1 against a white background (WCAG 1.4.11 asks for 3:1). */
-    border: 1px solid rgba(0, 0, 0, 0.45);
     padding: 0.4rem 0.6rem;
+}
+
+/* About 3.4:1 against a white background (WCAG 1.4.11 asks for 3:1). The selector
+   repeats Moodle's own for tables without a class (5.0+), which would otherwise
+   win and set the faint theme border colour. */
+.tool-mdocs-markdown table:not(.table):not(.ygtvtable):not(.table-reboot):not(.yui3-datatable-table) th,
+.tool-mdocs-markdown table:not(.table):not(.ygtvtable):not(.table-reboot):not(.yui3-datatable-table) td {
+    border: 1px solid rgba(0, 0, 0, 0.45);
 }
 
 .tool-mdocs-markdown h1,
@@ -237,7 +243,8 @@
 /* Callouts: "> **Note:**", "> **Important:**" and "> **Tip:**". The label stays
    in the text; the colour only repeats it. Colours come from the theme (Moodle 5.0+)
    so that a theme's palette, or a dark theme, carries through; the fallbacks are
-   Boost's own for Moodle 4.5. */
+   Boost's own for Moodle 4.5. The type rules name the blockquote too, so that
+   they outrank the border-left shorthand above, which resets the colour. */
 .tool-mdocs-markdown blockquote.tool-mdocs-callout {
     padding: 0.75rem 1rem;
     margin: 0 0 1rem;
@@ -250,17 +257,17 @@
     margin-bottom: 0;
 }
 
-.tool-mdocs-markdown .tool-mdocs-callout-note {
+.tool-mdocs-markdown blockquote.tool-mdocs-callout-note {
     background-color: var(--bs-primary-bg-subtle, #e7f1fa);
     border-left-color: var(--bs-primary, #0f6cbf);
 }
 
-.tool-mdocs-markdown .tool-mdocs-callout-important {
+.tool-mdocs-markdown blockquote.tool-mdocs-callout-important {
     background-color: var(--bs-danger-bg-subtle, #fbeaea);
     border-left-color: var(--bs-danger, #ca3120);
 }
 
-.tool-mdocs-markdown .tool-mdocs-callout-tip {
+.tool-mdocs-markdown blockquote.tool-mdocs-callout-tip {
     background-color: var(--bs-success-bg-subtle, #ebf4ea);
     border-left-color: var(--bs-success, #357a32);
 }
