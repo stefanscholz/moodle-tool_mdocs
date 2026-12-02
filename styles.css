@@ -50,12 +50,12 @@
     display: block;
 }
 
+/* The product's name above its articles: a name, not a link. */
 .tool-mdocs-sidebar .tool-mdocs-product-title {
     display: block;
     margin-bottom: 0.25rem;
     font-size: 1.1rem;
     font-weight: 600;
-    text-decoration: none;
 }
 
 .tool-mdocs-sidebar .tool-mdocs-tree-single > .tool-mdocs-tree-docs {
@@ -108,6 +108,12 @@
 .tool-mdocs-markdown {
     overflow-wrap: break-word;
     word-wrap: break-word;
+}
+
+/* Links in the text are underlined: the link colour alone is barely set apart from
+   the text colour (about 3:1 in Boost, less in some themes). */
+.tool-mdocs-markdown a:not(.btn) {
+    text-decoration: underline;
 }
 
 .tool-mdocs-markdown img {
