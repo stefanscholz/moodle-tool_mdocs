@@ -31,6 +31,7 @@
         "tree": [
             {
                 "displayname": "Video Time",
+                "component": "mod_videotime",
                 "firsturl": "https://example.com/view.php",
                 "hasactive": true,
                 "docs": [{"title": "Overview", "url": "https://example.com/view.php", "active": true}],
@@ -61,17 +62,20 @@
                 {{#tree}}
                     <li class="tool-mdocs-tree-group {{#hasactive}}tool-mdocs-open{{/hasactive}}{{#singletree}} tool-mdocs-open tool-mdocs-tree-single{{/singletree}}" data-region="mdocs-group">
                         {{#singletree}}
-                            <a href="{{firsturl}}" class="tool-mdocs-product-title">{{displayname}}</a>
+                            {{! The product's name, not a link: its About article is the first entry below. }}
+                            <span class="tool-mdocs-product-title">{{displayname}}</span>
                         {{/singletree}}
                         {{^singletree}}
-                            <button type="button" class="btn btn-link p-0 text-left tool-mdocs-group-toggle" data-action="toggle">
+                            <button type="button" class="btn btn-link p-0 text-left tool-mdocs-group-toggle" data-action="toggle"
+                                    aria-controls="tool-mdocs-group-{{component}}{{^component}}site{{/component}}"
+                                    aria-expanded="{{#hasactive}}true{{/hasactive}}{{^hasactive}}false{{/hasactive}}">
                                 {{displayname}}
                             </button>
                         {{/singletree}}
-                        <ul class="list-unstyled pl-3 tool-mdocs-tree-docs">
+                        <ul class="list-unstyled pl-3 tool-mdocs-tree-docs" id="tool-mdocs-group-{{component}}{{^component}}site{{/component}}">
                             {{#docs}}
                                 <li data-region="mdocs-doc">
-                                    <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}">{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
+                                    <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}"{{#active}} aria-current="page"{{/active}}>{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
                                 </li>
                             {{/docs}}
                             {{#sections}}
@@ -80,7 +84,7 @@
                                     <ul class="list-unstyled">
                                         {{#docs}}
                                             <li data-region="mdocs-doc">
-                                                <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}">{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
+                                                <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}"{{#active}} aria-current="page"{{/active}}>{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
                                             </li>
                                         {{/docs}}
                                     </ul>
@@ -92,7 +96,7 @@
                                     <ul class="list-unstyled pl-3">
                                         {{#docs}}
                                             <li data-region="mdocs-doc">
-                                                <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}">{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
+                                                <a href="{{url}}" class="{{#active}}font-weight-bold tool-mdocs-active{{/active}}"{{#active}} aria-current="page"{{/active}}>{{title}}</a>{{#isdraft}} <span class="badge badge-secondary">{{#str}}draftbadge, tool_mdocs{{/str}}</span>{{/isdraft}}
                                             </li>
                                         {{/docs}}
                                     </ul>

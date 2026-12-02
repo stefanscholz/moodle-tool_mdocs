@@ -29,7 +29,8 @@ export const init = () => {
         button.addEventListener('click', () => {
             const group = button.closest('[data-region="mdocs-group"]');
             if (group) {
-                group.classList.toggle('tool-mdocs-open');
+                const open = group.classList.toggle('tool-mdocs-open');
+                button.setAttribute('aria-expanded', open ? 'true' : 'false');
             }
         });
     });
@@ -56,6 +57,10 @@ export const init = () => {
             group.hidden = !visible;
             if (term !== '' && visible) {
                 group.classList.add('tool-mdocs-open');
+                const toggle = group.querySelector('[data-action="toggle"]');
+                if (toggle) {
+                    toggle.setAttribute('aria-expanded', 'true');
+                }
             }
         });
     });
