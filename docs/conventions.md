@@ -96,16 +96,28 @@ indexed, searched or rendered.
 
 ## Linking to another plugin's documentation
 
-A relative link such as `[Capabilities](capabilities.md)` stays inside its own plugin. To link
-to a document of another plugin, name that plugin's component and the path inside it:
+A relative link such as `[Capabilities](capabilities.md)` stays inside its own plugin. A link to
+another product's documentation is written as in the product folders, where every product's folder
+sits next to the others: it goes up out of `docs/` and into the other product's folder.
+
+```markdown
+[Course sections widget](../../dash/widgets/course-sections.md#layout)
+```
+
+The first folder after leaving `docs/` is the other product's folder name: its product name (the
+`product:` of its About article, `docs/introduction/README.md`) in lower case, with hyphens for
+spaces: "Video Time" is `video-time`, "Star Rating" is `star-rating`. The rest is the path inside
+that product's `docs/` folder.
+
+A link can also name the other plugin's component and the path inside it:
 
 ```markdown
 [Decay rules](mdocs:skilladdon_decay/docs/decay-rules.md#rule-types)
 ```
 
-When that document is on the site, the link opens it. When it is not, because the plugin is not
-installed, only the link text is shown, so readers never meet a dead link. Write the text so it
-still makes sense without the link.
+When that document is on the site, the link opens it. When it is not, because the product is not
+installed or the article is not there, only the link text is shown, so readers never meet a dead
+link. Write the text so it still makes sense without the link.
 
 ## Sections: folders inside docs/
 

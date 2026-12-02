@@ -235,8 +235,12 @@ through a hardened endpoint that only serves files from inside that plugin's own
 directory, to holders of `tool/mdocs:view`.
 
 **"On this page"** lists the sections (second-level headings) of a long article,
-as links. It appears inside the article, just before the first section, on
-articles with three or more sections.
+as links, by name only (without an edition). It appears inside the article, just
+before the first section, on articles with three or more sections and about 500
+words or more.
+
+The sidebar starts with the product's name, as a title (not a link); its first
+entry below is the About article.
 
 ## Subplugins are folded into their parent
 
